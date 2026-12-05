@@ -431,6 +431,9 @@ pub fn open_bytes(
     let open = s.board.open;
     s.board = crate::shell::moodboard_ui::from_json(m.extra.get("moodboard"));
     s.board.open = open;
+    // the colour mixer pad (open as it was)
+    let open = s.mixer.open;
+    s.mixer = crate::shell::mixer_ui::from_json(m.extra.get("mixer"), open);
     // guide sets kept with the project
     s.guide_sets = crate::shell::engine::guide_sets::from_json(m.extra.get("guideSets"));
     // selections kept with the project

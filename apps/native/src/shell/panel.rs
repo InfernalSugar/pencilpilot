@@ -52,6 +52,8 @@ const BLEND_MENU: &str = "panel/blend-menu";
 const REFERENCE_ITEM: &str = "Reference: colour inside its lines";
 /// the blend modes the brush paints in (the Brushes panel's Mode)
 const PAINT_BLEND_MENU: &str = "panel/paint-blend-menu";
+/// The colour mixer's button (a palette).
+const MIXER_ICON: &str = "M12 3a9 9 0 1 0 0 18c1 0 1.5-.7 1.5-1.5 0-.9-.8-1.4-.8-2.2 0-.8.7-1.5 1.5-1.5H16a5 5 0 0 0 5-5c0-4.3-4-7.8-9-7.8Z M7.5 11a1 1 0 1 0 .01 0Z M10.5 7.5a1 1 0 1 0 .01 0Z M15 7.5a1 1 0 1 0 .01 0Z";
 const STAGE_MENU: &str = "panel/stage-menu";
 const PALETTE_MENU: &str = "panel/palette-menu";
 
@@ -902,9 +904,28 @@ fn hex_row(f: &mut Frame, x: f32, y: f32, w: f32, s: &mut State) -> f32 {
     if pressed {
         crate::shell::engine::pick_from_screen(s);
     }
+    // the colour mixer pad, open or closed
+    let mr = Rect::new(pr.right() + 4.0, pr.y, 34.0, 34.0);
+    hit!(s, mr, "mixer");
+    let mixing = s.mixer.open;
+    let mut pressed = false;
+    f.row_in(mr, 0.0, |f| {
+        pressed = f
+            .icon_button(
+                "panel/mixer",
+                MIXER_ICON,
+                "Colour mixer: mix colours as paint does",
+                mixing,
+                false,
+            )
+            .clicked;
+    });
+    if pressed {
+        crate::shell::mixer_ui::toggle(s);
+    }
     // the recent colours, after it
     let recent = s.settings.recent_colours.clone();
-    let mut sx = pr.right() + 10.0;
+    let mut sx = mr.right() + 10.0;
     let d = 24.0;
     if !recent.is_empty() {
         let l = f.lay_out("Recent", &Style::body(11.0, subtle()).weight(600), None);
@@ -4301,6 +4322,60 @@ mod tests {
         assert!(h.s.panel.close_gaps);
         h.click("close-gaps");
         assert!(!h.s.panel.close_gaps, "the option flipped");
+    }
+
+    /// The colour mixer (S14-T07): the Colour tab's button opens it; blue then yellow
+    /// painted on its pad mix as paint (green); Pick takes the green as the colour.
+    #[test]
+    fn the_mixer_pad_mixes_as_paint_and_picks() {
+        let Some(mut h) = harness(Workspace::Animate) else {
+            return;
+        };
+        h.click("mixer");
+        assert!(h.s.mixer.open, "the button opens it");
+        let card = Rect::new(0.0, 0.0, 1080.0, H);
+        let pass = |h: &mut Harness| {
+            let s = &mut h.s;
+            h.ui.pass(&mut h.r, W, H, |f| {
+                crate::shell::mixer_ui::build(f, card, s)
+            });
+        };
+        pass(&mut h);
+        let pad = h.ui.rect_of("mixer/pad").expect("the pad");
+        let drag = |h: &mut Harness, pts: &[(f32, f32)]| {
+            h.ui.pointer_moved(pad.x + pts[0].0, pad.y + pts[0].1);
+            pass(h);
+            h.ui.pointer_button(true);
+            pass(h);
+            for p in &pts[1..] {
+                h.ui.pointer_moved(pad.x + p.0, pad.y + p.1);
+                pass(h);
+            }
+            h.ui.pointer_button(false);
+            pass(h);
+        };
+        h.s.colour = [0.1, 0.25, 0.85, 1.0];
+        drag(&mut h, &[(120.0, 75.0), (120.0, 75.0)]);
+        h.s.colour = [1.0, 0.88, 0.2, 1.0];
+        drag(&mut h, &[(120.0, 75.0), (120.0, 75.0)]);
+        h.save("mixer-pad");
+        // Pick
+        let mode = h.ui.rect_of("mixer/mode/2").expect("Pick");
+        h.ui.pointer_moved(mode.x + mode.w / 2.0, mode.y + mode.h / 2.0);
+        pass(&mut h);
+        h.ui.pointer_button(true);
+        pass(&mut h);
+        h.ui.pointer_button(false);
+        pass(&mut h);
+        assert_eq!(h.s.mixer.mode, 2);
+        drag(&mut h, &[(120.0, 75.0), (120.0, 75.0)]);
+        let [hue, sat, _] = rgb_to_hsv(h.s.colour);
+        assert!(
+            (75.0..=175.0).contains(&hue) && sat > 0.3,
+            "green: {:?}",
+            h.s.colour
+        );
+        assert_eq!(h.s.mixer.picks, 1);
     }
 
     #[test]

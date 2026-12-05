@@ -31,6 +31,7 @@ pub mod home;
 pub mod kit;
 pub mod layout;
 pub mod lipsync_ui;
+pub mod mixer_ui;
 pub mod moodboard_ui;
 pub mod motion_ui;
 pub mod navigator_ui;
@@ -243,6 +244,7 @@ pub fn build(f: &mut Frame, s: &mut State, width: f32, height: f32) -> (usize, R
     comps_ui::build(f, r.canvas, s);
     artboards_ui::build(f, r.canvas, s);
     navigator_ui::build(f, r.canvas, s);
+    mixer_ui::build(f, r.canvas, s);
     views_ui::window(f, whole_card, s);
     moodboard_ui::build(f, r.canvas, s);
     notes_ui::window(f, r.canvas, s);

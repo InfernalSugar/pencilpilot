@@ -334,6 +334,8 @@ pub struct State {
     pub board: crate::shell::moodboard_ui::Board,
     /// the Notes window, a reply being written, deleted notes' ids (`notes_ui`)
     pub notes_ui: crate::shell::notes_ui::NotesUi,
+    /// the colour mixer pad (`shell::mixer_ui`)
+    pub mixer: crate::shell::mixer_ui::Mixer,
     /// guide sets kept with the project (`engine::guide_sets`)
     pub guide_sets: Vec<crate::shell::engine::guide_sets::GuideSet>,
     /// selections kept with the project (`engine::saved_sel`)
@@ -591,6 +593,7 @@ impl State {
             comp_on: None,
             comps_ui: false,
             selections: Vec::new(),
+            mixer: Default::default(),
             guide_sets: Vec::new(),
             artboards: Vec::new(),
             paint3d: Default::default(),

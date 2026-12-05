@@ -3152,3 +3152,25 @@ fn the_moodboard_is_kept_in_the_project() {
     assert_eq!(s2.tooling.refs.pics.len(), 1);
     assert_eq!(s2.board.items[0].file, s2.tooling.refs.pics[0].file);
 }
+
+/// The colour mixer's pad and slots are kept with the project when Keep with the project
+/// is on, and left out when it's off.
+#[test]
+fn the_mixer_pad_is_kept_with_the_project_when_asked() {
+    let d = dir("mixer");
+    let (mut e, mut s) = engine();
+    s.mixer.paint(40.0, 40.0, [0.2, 0.5, 0.9]);
+    s.mixer.save_slot();
+    let out = d.join("mix.ppstudio");
+    assert!(save_to(&mut e, &mut s, &out), "{}", s.project.note);
+    let (mut e2, mut s2) = engine();
+    assert!(open_path(&mut e2, &mut s2, &out), "{}", s2.project.note);
+    assert_eq!(s2.mixer.pad, s.mixer.pad);
+    assert_eq!(s2.mixer.slots.len(), 1);
+    s2.mixer.keep = false;
+    let out2 = d.join("nomix.ppstudio");
+    assert!(save_to(&mut e2, &mut s2, &out2));
+    let (mut e3, mut s3) = engine();
+    assert!(open_path(&mut e3, &mut s3, &out2));
+    assert!(s3.mixer.is_empty() && s3.mixer.slots.is_empty());
+}

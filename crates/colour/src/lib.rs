@@ -23,6 +23,9 @@ pub mod print;
 /// Colour-blindness previews (S14-T05).
 pub mod vision;
 
+/// Mixing colours as paint does (S14-T07).
+pub mod pigment;
+
 use serde::{Deserialize, Serialize};
 
 /// A project's colour space.
