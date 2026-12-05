@@ -357,6 +357,21 @@ fn a_right_click_in_the_selection_opens_its_menu_and_its_items_work() {
     sh.canvas_menu(outside);
     sh.sub_choice(outside, &canvas_items, "Symmetry", 0);
     assert_eq!(sh.s.tooling.symmetry(), Sym::Off);
+    // the last choice, Radial: custom count…: radial on, and the settings with its
+    // Copies slider (any count 2–24)
+    sh.canvas_menu(outside);
+    sh.sub_choice(outside, &canvas_items, "Symmetry", 12);
+    assert_eq!(sh.s.tooling.symmetry(), Sym::Radial);
+    sh.pass();
+    assert!(sh.ui.overlay_open(), "the guides' settings, with Copies");
+    assert!(
+        sh.ui.rect_of("canvas/guides/copies").is_some(),
+        "the Copies slider shows"
+    );
+    sh.key("Escape", None, false, false);
+    sh.canvas_menu(outside);
+    sh.sub_choice(outside, &canvas_items, "Symmetry", 0);
+    assert_eq!(sh.s.tooling.symmetry(), Sym::Off);
     sh.canvas_menu(outside);
     sh.click(Shell::menu_item(outside, &canvas_items, "Guides"));
     // (the guides' settings open: the grid switched on there)
@@ -2541,4 +2556,18 @@ fn practice_starts_from_its_list_and_from_a_card() {
     sh.pass();
     let r = sh.s.tour.as_ref().expect("practising");
     assert_eq!((r.id, r.at), ("layers", 1));
+}
+
+/// Review's Comment button takes a click (as C does): comment mode on, then off.
+#[test]
+fn the_comment_button_takes_a_click() {
+    let Some(mut sh) = Shell::new(Workspace::Review) else {
+        return;
+    };
+    let b = sh.ui.rect_of("canvas/comment").expect("the Comment button");
+    sh.click((b.x + b.w / 2.0, b.y + b.h / 2.0));
+    assert!(sh.s.panel.commenting, "a click turns comment mode on");
+    let b = sh.ui.rect_of("canvas/comment").expect("the Comment button");
+    sh.click((b.x + b.w / 2.0, b.y + b.h / 2.0));
+    assert!(!sh.s.panel.commenting, "and off");
 }

@@ -1462,6 +1462,11 @@ pub fn run_window(opts: RunOptions) -> Result<(), Box<dyn std::error::Error>> {
                                 && cr.contains(x as f32, y as f32))
                             || ref_here(x, y, s, ui)
                     };
+                    // the buttons and pins on the canvas card (Review's Comment, note pins):
+                    // a press there is theirs, not the view's
+                    let on_canvas_ui = |s: &State, x: f64, y: f64| {
+                        s.canvas_ui.iter().any(|r| r.contains(x as f32, y as f32))
+                    };
                     // a press here moves the view (the Hand, Space held, the middle button, Review)
                     let view_here = |x: f64, y: f64, ui: &Ui| {
                         !ui.overlay_open()
@@ -1566,7 +1571,7 @@ pub fn run_window(opts: RunOptions) -> Result<(), Box<dyn std::error::Error>> {
                                 drag = Drag::Size(x as f32, y as f32, s.brush_scale);
                             } else if pressed
                                 && view_here(x, y, &ui)
-                                && (middle || moves_view(&s, space))
+                                && (middle || (moves_view(&s, space) && !on_canvas_ui(&s, x, y)))
                             {
                                 drag = if shift && !middle {
                                     let c = (cr.x + cr.w / 2.0, cr.y + cr.h / 2.0);
@@ -1732,7 +1737,11 @@ pub fn run_window(opts: RunOptions) -> Result<(), Box<dyn std::error::Error>> {
                                 && engine_here(x, y, &s, &ui)
                             {
                                 drag = Drag::Size(x as f32, y as f32, s.brush_scale);
-                            } else if down && view_here(x, y, &ui) && moves_view(&s, space) {
+                            } else if down
+                                && view_here(x, y, &ui)
+                                && moves_view(&s, space)
+                                && !on_canvas_ui(&s, x, y)
+                            {
                                 drag = Drag::Pan(x as f32, y as f32);
                             } else if down && engine_here(x, y, &s, &ui) {
                                 s.paint3d.pen_on = model_here(x, y, &s, &ui);

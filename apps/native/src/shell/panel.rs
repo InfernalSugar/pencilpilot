@@ -3852,6 +3852,20 @@ mod tests {
         h.save("refine-edge");
         assert!(h.s.dialogs.refine.open);
         h.s.artboards_ui = true;
+        // empty: the note and its two rows of buttons, nothing overlapping, no gap under
+        for _ in 0..2 {
+            let s = &mut h.s;
+            h.ui.pass(&mut h.r, W, H, |f| {
+                crate::shell::artboards_ui::build(f, Rect::new(0.0, 0.0, W, H), s)
+            });
+        }
+        h.save("artboards-empty");
+        let add = h.ui.rect_of("artboards/add").expect("New artboard");
+        let done = h.ui.rect_of("artboards/close").expect("Done");
+        assert!(
+            add.bottom() <= done.y,
+            "the rows don't overlap: {add:?} {done:?}"
+        );
         for (i, n) in ["Front", "Side", "Back"].iter().enumerate() {
             h.s.artboards
                 .push(crate::shell::engine::artboards::Artboard {

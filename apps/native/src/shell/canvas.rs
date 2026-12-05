@@ -690,6 +690,13 @@ pub fn overlays(f: &mut Frame, card: Rect, s: &mut State) {
                 tick(sym == crate::shell::engine::tools::Sym::Radial && copies == n),
             ));
         }
+        // (any count from 2 to 24: Guides settings' Copies slider)
+        choices.push((
+            RADIAL_CUSTOM,
+            tick(
+                sym == crate::shell::engine::tools::Sym::Radial && !RADIAL_COPIES.contains(&copies),
+            ),
+        ));
         let now = match sym {
             crate::shell::engine::tools::Sym::Radial => format!("Radial ×{copies}"),
             x => x.name().to_string(),
@@ -750,6 +757,13 @@ pub fn overlays(f: &mut Frame, card: Rect, s: &mut State) {
         // (Guides: their settings, under the pill; Symmetry's choice: the engine's)
         let item = if item == "Guides" {
             "Guides settings".to_string()
+        } else if item == format!("Symmetry › {RADIAL_CUSTOM}") {
+            // radial on (keeping its count), and the settings with the Copies slider
+            if sym != crate::shell::engine::tools::Sym::Radial {
+                s.actions
+                    .push(Action::Other(format!("Symmetry: radial {copies}")));
+            }
+            "Guides settings".to_string()
         } else if let Some(c) = item.strip_prefix("Symmetry › ") {
             match c.strip_prefix("Radial ×") {
                 Some(n) => format!("Symmetry: radial {n}"),
@@ -800,6 +814,9 @@ pub fn overlays(f: &mut Frame, card: Rect, s: &mut State) {
 /// The canvas menu's colour-blindness preview (its choices: `colour::vision::Vision`'s
 /// labels).
 pub const COLOUR_BLIND: &str = "Colour-blind view";
+
+/// The Symmetry submenu's last choice: radial with any number of copies (Guides settings).
+pub const RADIAL_CUSTOM: &str = "Radial: custom count…";
 
 /// Radial symmetry's copies offered in the canvas menu.
 const RADIAL_COPIES: [u32; 8] = [3, 4, 5, 6, 8, 12, 16, 24];

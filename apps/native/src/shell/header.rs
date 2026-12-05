@@ -396,7 +396,8 @@ pub fn build(f: &mut Frame, r: Rect, s: &mut State) {
         .take(crate::settings::MAX_WORKSPACES)
         .map(|w| (w.id.clone(), w.name.clone()))
         .collect();
-    let room = (l.undo.x - l.view.right() - 24.0).max(120.0);
+    // (between Help, the last menu, and Undo)
+    let room = (l.undo.x - l.help.right() - 24.0).max(120.0);
     let natural: Vec<f32> = defs
         .iter()
         .map(|(_, n)| f.lay_out(n, &label(t.ink), None).width + 32.0)
@@ -404,8 +405,8 @@ pub fn build(f: &mut Frame, r: Rect, s: &mut State) {
     let gaps = (defs.len().saturating_sub(1)) as f32 * 4.0 + 8.0;
     let widths = fit_widths(&natural, room - gaps);
     let total = widths.iter().sum::<f32>() + gaps;
-    let free = (l.undo.x - l.view.right() - total).max(0.0);
-    l.tablist = Rect::new(l.view.right() + free / 2.0, cy - 24.0, total, 48.0);
+    let free = (l.undo.x - l.help.right() - total).max(0.0);
+    l.tablist = Rect::new(l.help.right() + free / 2.0, cy - 24.0, total, 48.0);
     let tl = l.tablist;
     f.put(Quad::rect(tl.x, tl.y, tl.w, tl.h, tablist()).radius(16.0));
     // a right-click: Customise workspaces…
@@ -760,6 +761,15 @@ pub(crate) mod harness {
             });
         }
 
+        /// One pass of the header alone in a window `w` wide (a half screen, say).
+        pub fn pass_at(&mut self, w: f32) {
+            let s = &mut self.s;
+            self.ui.pass(&mut self.r, w, H, |f| {
+                let reg = layout::regions(w, H, s.workspace);
+                super::build(f, reg.header, s);
+            });
+        }
+
         /// Settled: a pass with no input draws nothing.
         pub fn idle(&mut self) -> bool {
             self.pass();
@@ -891,6 +901,30 @@ mod tests {
         // the last one picked: one's own, in use
         h.click_in(l.tabs[11]);
         assert_eq!(h.s.settings.workspace, "own-7");
+    }
+
+    /// On half a screen (and narrower), the workspace tabs stay between Help and Undo:
+    /// nothing covers the menus.
+    #[test]
+    fn the_workspace_tabs_never_cover_the_menus() {
+        let Some(mut h) = Harness::new() else { return };
+        for w in [2560.0, 1440.0, 1240.0, 1100.0, 1000.0] {
+            h.pass_at(w);
+            h.pass_at(w);
+            let l = h.s.header.layout;
+            assert!(
+                l.tablist.x >= l.help.right(),
+                "{w}: {:?} over Help {:?}",
+                l.tablist,
+                l.help
+            );
+            assert!(
+                l.tablist.right() <= l.undo.x,
+                "{w}: {:?} over Undo {:?}",
+                l.tablist,
+                l.undo
+            );
+        }
     }
 
     #[test]

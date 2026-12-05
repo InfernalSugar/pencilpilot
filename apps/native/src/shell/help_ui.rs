@@ -264,7 +264,7 @@ pub fn window(f: &mut Frame, win: Rect, s: &mut State) {
                         let r = f.alloc(LIST_W, l.height);
                         f.put_text(&l, r.x, r.y);
                     }
-                    let content = found.len() as f32 * (ROW_H + 2.0) + 8.0;
+                    let content = found.len() as f32 * (ROW_H + t.gap) + 8.0;
                     f.scroll_area("help/list", list_h, content, |f| {
                         for x in &found {
                             let r = f.alloc(LIST_W - 12.0, ROW_H);
@@ -394,10 +394,16 @@ fn area_list(f: &mut Frame, h: &mut HelpUi, list_h: f32, pick: &mut Option<Strin
         })
         .collect();
     let body = |n: usize| n as f32 * (ROW_H + 2.0) + 4.0;
+    // (as the column lays them out: each heading and its body, a gap after each)
+    let gap = t.gap;
     let content: f32 = areas
         .iter()
         .zip(&open)
-        .map(|(a, k)| HEAD_H + 4.0 + body(a.2.len()) * k)
+        .map(|(a, k)| {
+            let shown = (body(a.2.len()) * k).round();
+            let b = if shown < 1.0 { 4.0 } else { shown + 4.0 };
+            HEAD_H + gap + b + gap
+        })
         .sum::<f32>()
         + 8.0;
     let mut toggle: Option<&str> = None;

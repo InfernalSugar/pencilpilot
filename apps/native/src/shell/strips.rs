@@ -177,7 +177,7 @@ fn trays(s: &State) -> [Tray; 6] {
         fixed(
             "New",
             true,
-            true,
+            false,
             vec![
                 TrayOption {
                     action: Some(Action::NewDrawing),
@@ -1254,6 +1254,26 @@ fn timeline(f: &mut Frame, r: Rect, s: &mut State) {
     let right: Vec<usize> = (0..all.len()).filter(|i| all[*i].right).collect();
     let widths: Vec<f32> = right.iter().map(|i| tray_w(f, s, &all[*i], *i)).collect();
     let mut x = x1 - widths.iter().sum::<f32>() - 6.0 * (right.len() as f32 - 1.0);
+    // + New: a new drawing in one click, as the Draw strip's (mid-animation, no keys
+    // needed); the trays after it
+    let new_l = text(f, "New", 13.0, 600, WHITE);
+    let new_w = 12.0 + 16.0 + 6.0 + new_l.width + 12.0;
+    let new = Rect::new(x - 6.0 - new_w, cy - TRIGGER_H / 2.0, new_w, TRIGGER_H);
+    hit(s, "strips/new-drawing", new);
+    let res = pad(f, "strips/new-drawing", new, CORAL, 10.0);
+    icon(f, PLUS, new.x + 12.0, cy - 8.0, 16.0, WHITE);
+    text_at(f, &new_l, new.x + 12.0 + 16.0 + 6.0, cy);
+    if res.clicked {
+        s.actions.push(Action::NewDrawing);
+    }
+    if res.hovered {
+        tooltip(
+            f,
+            id("strips/new-drawing"),
+            "A new drawing on this frame",
+            new,
+        );
+    }
     for (i, w) in right.into_iter().zip(widths) {
         tray(f, s, &all[i], i, x, cy, r);
         x += w + 6.0;
@@ -3659,6 +3679,10 @@ mod tests {
                 Action::NewDrawing
             ]
         );
+        // + New beside the trays: a new drawing in one click
+        h.click("strips/new-drawing");
+        assert_eq!(h.take(), vec![Action::NewDrawing]);
+        h.save("strips-animate-new");
         // tapping the icon again closes it without changing anything
         h.click("strips/tray/Frames");
         assert_eq!(h.s.strips.open_tray, Some(5));
