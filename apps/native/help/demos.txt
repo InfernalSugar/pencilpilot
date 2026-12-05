@@ -571,3 +571,23 @@ say Off: your colours again. It never changes the drawing.
 look normal
 wait 1200
 end
+
+demo mixer
+tool Brush
+size 60
+say Paint blue, then yellow, on the mixer pad
+colour #1A4FD9
+stroke 500 40,110 120,110
+colour #FFE135
+stroke 500 240,110 320,110
+wait 300
+say Blend where they meet: green, as real paint mixes
+colour #63A161
+stroke 600 120,110 240,110
+wait 500
+say Pick the green, and paint with it
+size 16
+colour #63A161
+stroke 700 40,180 180,160 320,185
+wait 1400
+end

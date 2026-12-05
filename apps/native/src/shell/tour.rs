@@ -77,6 +77,8 @@ pub enum Wait {
     SelStroked,
     /// a colour picked from the screen
     ScreenPicked,
+    /// a colour picked from the mixer pad
+    Mixed,
     /// the canvas shown through a colour-blindness preview
     ColourBlind,
 }
@@ -801,6 +803,13 @@ fn practice_colour() -> Vec<Step> {
             "Right-click the canvas › More › Colour-blind view. Pick Off afterwards.",
         ),
         task(
+            "Mix it",
+            "Open the colour mixer, mix a blue and a yellow into a green, and pick it.",
+            Wait::Mixed,
+            "colour.mixer",
+            "The palette button beside the hex code opens the mixer; Pick (or Alt) takes a colour.",
+        ),
+        task(
             "Adjust",
             "Open Adjust (Ctrl+U) and turn the hue of your layer.",
             Wait::Adjust,
@@ -928,6 +937,7 @@ struct Snap {
     aligns: u32,
     sel_strokes: u32,
     screen_picks: u32,
+    mixer_picks: u32,
 }
 
 fn cels(s: &State) -> usize {
@@ -949,6 +959,7 @@ impl Snap {
             aligns: s.aligns,
             sel_strokes: s.sel_strokes,
             screen_picks: s.screen_picks,
+            mixer_picks: s.mixer.picks,
         }
     }
 }
@@ -1049,6 +1060,7 @@ fn done(st: &Step, was: &Snap, s: &State, f: &Frame, clicked: bool) -> bool {
         Wait::Aligned => s.aligns > was.aligns,
         Wait::SelStroked => s.sel_strokes > was.sel_strokes,
         Wait::ScreenPicked => s.screen_picks > was.screen_picks,
+        Wait::Mixed => s.mixer.picks > was.mixer_picks,
         Wait::ColourBlind => s.look.vision != colour::vision::Vision::Normal,
     }
 }

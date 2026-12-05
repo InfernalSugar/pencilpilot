@@ -358,3 +358,50 @@ keywords = [
   "proof colors",
   "simulate",
 ]
+
+[[feature]]
+id = "colour.mixer"
+title = "Colour mixer"
+area = "colour"
+summary = "The colour mixer is a small pad of its own for mixing colours the way real paint mixes: blue and yellow make green, red and white make pink. Pick the colour you mixed to paint with it."
+where = [
+  "panel:Colour",
+  "view:Colour mixer",
+]
+about = [
+  "On a screen, colours usually mix like light: halfway between blue and yellow is a dull grey. Paint mixes differently, because each pigment absorbs some light. The mixer works like paint, so in-between colours look the way a painter expects.",
+  "Paint puts down blobs of the colour you're painting with; over paint already there, it mixes in. Blend drags the paint along, mixing as it goes. Pick takes a colour from the pad (hold Alt to pick while painting or blending).",
+  "Save mix keeps the pad in one of four slots; click a slot to bring that mix back. With Keep with the project on, the pad and its slots are saved in your project.",
+]
+how = [
+  "Open it with the palette button beside the hex code in the Colour tab, or View › Colour mixer.",
+  "Paint a blob of one colour, change colour, and paint another overlapping it.",
+  "Switch to Blend and drag across where they meet to make the in-between shades.",
+  "Switch to Pick (or hold Alt) and click the shade you want: it becomes your colour.",
+]
+uses = [
+  "Finding the in-between colours for shading and blending.",
+  "Mixing natural greens, browns and greys from a few colours, as on a real palette.",
+]
+notes = [
+  "The pad is separate from your drawing: nothing on it is ever painted into your picture or exported.",
+]
+tips = [
+  "A little dark or strong colour goes a long way, as with real paint: add it in small dabs.",
+  "Make the blob size smaller with the slider at the bottom for fine mixes.",
+]
+demo = "mixer"
+practice = "On the colour mixer, mix a blue and a yellow into a green and pick it."
+related = [
+  "colour.palettes",
+]
+keywords = [
+  "mixer",
+  "mix",
+  "palette",
+  "paint",
+  "blend",
+  "pigment",
+  "kubelka munk",
+  "mixing colours",
+]

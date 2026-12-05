@@ -156,6 +156,7 @@ pub const VIEW_ITEMS: &[(&str, &str)] = &[
     ("Rulers", ""),
     (REFERENCE_SHOWN, "Alt+R"),
     (crate::shell::navigator_ui::ITEM, ""),
+    (crate::shell::mixer_ui::ITEM, ""),
     (crate::shell::views_ui::ITEM, ""),
     (crate::shell::moodboard_ui::ITEM, ""),
     (crate::shell::notes_ui::ADD, ""),
@@ -506,6 +507,7 @@ pub fn build(f: &mut Frame, r: Rect, s: &mut State) {
     let onion = s.onion;
     let rulers = s.settings.rulers;
     let navigator = s.settings.navigator;
+    let mixer = s.mixer.open;
     let split = s.split.is_some();
     let board = s.board.open;
     let pins = s.settings.note_pins;
@@ -521,6 +523,8 @@ pub fn build(f: &mut Frame, r: Rect, s: &mut State) {
                 m.item(text, if rulers { "✓" } else { "" });
             } else if *text == crate::shell::navigator_ui::ITEM {
                 m.item(text, if navigator { "✓" } else { "" });
+            } else if *text == crate::shell::mixer_ui::ITEM {
+                m.item(text, if mixer { "✓" } else { "" });
             } else if *text == crate::shell::views_ui::ITEM {
                 m.item(text, if split { "✓" } else { "" });
             } else if *text == crate::shell::moodboard_ui::ITEM {
@@ -545,6 +549,7 @@ pub fn build(f: &mut Frame, r: Rect, s: &mut State) {
         Some("Onion skin") => s.onion = !s.onion,
         Some("Rulers") => s.settings.rulers = !s.settings.rulers,
         Some(crate::shell::navigator_ui::ITEM) => s.settings.navigator = !s.settings.navigator,
+        Some(crate::shell::mixer_ui::ITEM) => crate::shell::mixer_ui::toggle(s),
         Some(crate::shell::views_ui::ITEM) => crate::shell::views_ui::toggle(s),
         Some(crate::shell::moodboard_ui::ITEM) => crate::shell::moodboard_ui::toggle(s),
         Some(crate::shell::notes_ui::ITEM) => s.notes_ui.open = !s.notes_ui.open,

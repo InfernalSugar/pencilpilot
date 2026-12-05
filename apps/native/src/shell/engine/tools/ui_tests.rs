@@ -2422,6 +2422,7 @@ fn meet(sh: &mut Shell, wait: &crate::shell::tour::Wait) {
         Wait::Aligned => s.aligns += 1,
         Wait::SelStroked => s.sel_strokes += 1,
         Wait::ScreenPicked => s.screen_picks += 1,
+        Wait::Mixed => s.mixer.picks += 1,
         Wait::ColourBlind => {
             let card = krayumi_ui::ui::Rect::new(0.0, 0.0, 1200.0, 800.0);
             crate::shell::canvas::view_item(s, card, "Colour-blind view › Deuteranopia (no green)");
